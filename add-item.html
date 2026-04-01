@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add Item — Freshora</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="firebase.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🌿</div>
+      <span class="sidebar-name">Freshora</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-link" href="dashboard.html">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-link active" href="add-item.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Item</span>
+      </a>
+      <a class="nav-link" href="scan.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Scanner</span>
+      </a>
+      <div class="nav-section-label" style="margin-top:8px">Account</div>
+      <a class="nav-link" href="settings.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip" onclick="window.location.href='settings.html'">
+        <div class="user-avi" id="sideAvi">?</div>
+        <div class="user-info">
+          <div class="user-name"  id="sideName">…</div>
+          <div class="user-email" id="sideEmail">…</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="mobile-topbar" style="display:none">
+    <button class="mobile-ham" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-name" style="font-size:1rem">Add Item</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Add Food Item</h1>
+        <p>Fill in the details. A QR code will be generated automatically.</p>
+      </div>
+      <a href="dashboard.html" class="btn btn-ghost btn-md" style="text-decoration:none">← Back</a>
+    </div>
+
+    <div class="page-body">
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start">
+
+        <!-- Form -->
+        <div>
+          <div class="card">
+            <div class="card-title">📦 Item Details</div>
+            <div class="field">
+              <label class="field-lbl">Item Name *</label>
+              <input class="inp no-ico" id="iName" type="text" placeholder="e.g. Full Cream Milk">
+            </div>
+            <div class="two-col">
+              <div class="field">
+                <label class="field-lbl">Quantity *</label>
+                <input class="inp no-ico" id="iQty" type="number" min="1" placeholder="1">
+              </div>
+              <div class="field">
+                <label class="field-lbl">Unit</label>
+                <select class="inp no-ico" id="iUnit">
+                  <option>pcs</option><option>kg</option><option>g</option>
+                  <option>L</option><option>ml</option><option>pack</option><option>dozen</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-lbl">Category</label>
+              <select class="inp no-ico" id="iCat">
+                <option>Dairy</option><option>Vegetables</option><option>Fruits</option>
+                <option>Packaged</option><option>Meat</option><option>Beverages</option>
+                <option>Grains</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📅 Dates</div>
+            <div class="two-col">
+              <div class="field">
+                <label class="field-lbl">Entry Date</label>
+                <input class="inp no-ico" id="iEntry" type="date">
+              </div>
+              <div class="field">
+                <label class="field-lbl">Expiry Date *</label>
+                <input class="inp no-ico" id="iExpiry" type="date">
+              </div>
+            </div>
+            <div class="date-pills">
+              <button class="btn btn-ghost btn-sm" onclick="addDays(1)">+1 day</button>
+              <button class="btn btn-ghost btn-sm" onclick="addDays(3)">+3 days</button>
+              <button class="btn btn-ghost btn-sm" onclick="addDays(7)">+1 week</button>
+              <button class="btn btn-ghost btn-sm" onclick="addDays(14)">+2 weeks</button>
+              <button class="btn btn-ghost btn-sm" onclick="addDays(30)">+1 month</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📝 Notes (optional)</div>
+            <div class="field" style="margin:0">
+              <textarea class="inp" id="iNotes" placeholder="e.g. Opened on Monday, keep refrigerated…" rows="2"></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-primary btn-xl" id="saveBtn" onclick="save()" style="flex:1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save &amp; Generate QR
+            </button>
+            <a href="dashboard.html" class="btn btn-ghost btn-xl" style="text-decoration:none">Cancel</a>
+          </div>
+        </div>
+
+        <!-- QR Sidebar -->
+        <div>
+          <!-- Scan autofill notice -->
+          <div class="card" id="scanNotice" style="display:none;border-color:rgba(93,219,133,0.3)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.4rem">📷</span>
+              <div>
+                <div style="font-weight:700;font-size:0.9rem">Filled from scan</div>
+                <div style="font-size:0.78rem;color:var(--txt3)">Item name auto-filled from barcode scan</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- QR Preview -->
+          <div class="qr-preview-wrap" id="qrWrap">
+            <div class="card-title" style="justify-content:center;margin-bottom:16px">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              QR Code Generated
+            </div>
+            <img class="qr-preview-img" id="qrImg" src="" alt="QR Code">
+            <p class="qr-preview-lbl">Scan this code to view item details</p>
+            <button class="btn btn-outline btn-md" onclick="dlQR()" style="margin:0 auto;display:inline-flex">
+              ⬇ Download QR Code
+            </button>
+          </div>
+
+          <!-- Info card before save -->
+          <div class="card" id="preQRCard">
+            <div style="text-align:center;padding:16px 0">
+              <div style="font-size:3rem;margin-bottom:12px;opacity:0.3">📱</div>
+              <div style="font-weight:700;margin-bottom:6px">QR Code Preview</div>
+              <div style="font-size:0.82rem;color:var(--txt3)">Save the item to generate and preview its QR code here.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" style="display:none">
+    <button class="bnav-btn" onclick="window.location.href='dashboard.html'">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="bnav-btn active">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add
+    </button>
+    <button class="bnav-scan" onclick="window.location.href='scan.html'">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </button>
+    <button class="bnav-btn" onclick="window.location.href='settings.html'">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+
+</div>
+
+<script>
+  const thm = localStorage.getItem('fr_theme'); if (thm) document.body.className = thm;
+  let savedQR = null, currentUser = null;
+
+  requireAuth(user => {
+    currentUser = user;
+    const name = user.displayName || user.email.split('@')[0];
+    document.getElementById('sideName').textContent  = name;
+    document.getElementById('sideEmail').textContent = user.email;
+    document.getElementById('sideAvi').textContent   = name[0].toUpperCase();
+  });
+
+  window.onload = () => {
+    document.getElementById('iEntry').value = new Date().toISOString().split('T')[0];
+    const scanned = localStorage.getItem('fr_scan');
+    if (scanned) {
+      document.getElementById('iName').value = scanned;
+      document.getElementById('scanNotice').style.display = '';
+      localStorage.removeItem('fr_scan');
+    }
+  };
+
+  function addDays(n) {
+    const d = new Date(); d.setDate(d.getDate()+n);
+    document.getElementById('iExpiry').value = d.toISOString().split('T')[0];
+  }
+
+  async function save() {
+    if (!currentUser) return toast('Not signed in', 'err');
+    const name   = document.getElementById('iName').value.trim();
+    const qty    = document.getElementById('iQty').value.trim();
+    const unit   = document.getElementById('iUnit').value;
+    const cat    = document.getElementById('iCat').value;
+    const entry  = document.getElementById('iEntry').value;
+    const expiry = document.getElementById('iExpiry').value;
+    const notes  = document.getElementById('iNotes').value.trim();
+
+    if (!name)          return toast('Item name is required', 'err');
+    if (!qty || qty<1)  return toast('Quantity must be at least 1', 'err');
+    if (!expiry)        return toast('Expiry date is required', 'err');
+    if (entry && expiry < entry) return toast("Expiry can't be before entry date", 'err');
+
+    const btn = document.getElementById('saveBtn');
+    btn.innerHTML = '<div class="spin"></div> Saving to Firebase…';
+    btn.classList.add('loading');
+
+    try {
+      const item = await addItem(currentUser.uid, {
+        name, quantity:`${qty} ${unit}`, category:cat,
+        entryDate:entry, expiry, notes
+      });
+
+      // Show QR
+      if (item.qrCode) {
+        savedQR = { code:item.qrCode, name };
+        document.getElementById('qrImg').src = item.qrCode;
+        document.getElementById('qrWrap').classList.add('show');
+        document.getElementById('preQRCard').style.display = 'none';
+      }
+
+      toast('Item saved to Firebase ✅', 'ok');
+      btn.innerHTML = '✅ Saved! Redirecting…';
+      setTimeout(() => window.location.href='dashboard.html', 2000);
+
+    } catch(e) {
+      toast('Save failed: ' + e.message, 'err');
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save & Generate QR';
+      btn.classList.remove('loading');
+    }
+  }
+
+  function dlQR() {
+    if (!savedQR) return;
+    const a = document.createElement('a');
+    a.href = savedQR.code; a.download = `freshora-${savedQR.name.replace(/\s+/g,'-')}.png`;
+    a.click(); toast('Downloaded!', 'ok');
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+    document.getElementById('sideOverlay').classList.toggle('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('mobile-open');
+    document.getElementById('sideOverlay').classList.remove('show');
+  }
+</script>
+</body>
+</html>

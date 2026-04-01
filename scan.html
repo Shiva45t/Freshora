@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner — Freshora</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="firebase.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🌿</div>
+      <span class="sidebar-name">Freshora</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-link" href="dashboard.html">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Dashboard</span>
+      </a>
+      <a class="nav-link" href="add-item.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Add Item</span>
+      </a>
+      <a class="nav-link active" href="scan.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Scanner</span>
+      </a>
+      <div class="nav-section-label" style="margin-top:8px">Account</div>
+      <a class="nav-link" href="settings.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip" onclick="window.location.href='settings.html'">
+        <div class="user-avi" id="sideAvi">?</div>
+        <div class="user-info"><div class="user-name" id="sideName">…</div><div class="user-email" id="sideEmail">…</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="mobile-topbar" style="display:none">
+    <button class="mobile-ham" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-name" style="font-size:1rem">Scanner</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Scanner</h1>
+        <p>Scan a product barcode or a Freshora QR code</p>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="scanner-layout">
+
+        <!-- Viewfinder -->
+        <div>
+          <div class="mode-selector" style="margin-bottom:16px">
+            <button class="mode-btn on" id="mBarcode" onclick="setMode('barcode')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="5" x2="3" y2="19"/><line x1="7" y1="5" x2="7" y2="19"/><line x1="13" y1="5" x2="13" y2="19"/><line x1="17" y1="5" x2="17" y2="19"/><line x1="21" y1="5" x2="21" y2="19"/></svg>
+              Product Barcode
+            </button>
+            <button class="mode-btn" id="mQR" onclick="setMode('qr')">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Freshora QR
+            </button>
+          </div>
+
+          <div class="scanner-viewfinder">
+            <div id="reader"></div>
+            <div class="scanner-overlay">
+              <div class="scan-corners">
+                <div class="sc"></div>
+                <div class="scan-beam"></div>
+              </div>
+            </div>
+            <div class="scan-status-overlay" id="scanHint">Point camera at barcode</div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:14px">
+            <button class="btn btn-ghost btn-md" onclick="rescan()" style="flex:1">🔄 Scan Again</button>
+          </div>
+        </div>
+
+        <!-- Result panel -->
+        <div class="scanner-panel">
+
+          <div class="result-card">
+            <div class="result-status" id="resultStatus">
+              <div class="pulse-dot"></div>
+              Waiting for scan…
+            </div>
+
+            <!-- Barcode result -->
+            <div id="rBarcode" class="hidden">
+              <table class="result-table" id="barcodeTable"></table>
+              <div style="display:flex;gap:10px;margin-top:16px">
+                <button class="btn btn-primary btn-lg w-full" onclick="useBarcode()">+ Add This Item</button>
+              </div>
+            </div>
+
+            <!-- Freshora QR result -->
+            <div id="rQR" class="hidden">
+              <table class="result-table" id="qrTable"></table>
+            </div>
+
+            <!-- Manual fallback -->
+            <div id="rManual" class="hidden">
+              <div class="field" style="margin-bottom:12px">
+                <label class="field-lbl">Not found — enter manually</label>
+                <input class="inp no-ico" id="manualName" type="text" placeholder="Type item name…">
+              </div>
+              <button class="btn btn-primary btn-lg w-full" onclick="useManual()">+ Add This Item</button>
+            </div>
+
+          </div>
+
+          <div class="card" style="padding:16px 18px">
+            <div style="font-size:0.8rem;color:var(--txt3);line-height:1.7">
+              <strong style="color:var(--txt2);display:block;margin-bottom:6px">Tips</strong>
+              <strong>Barcode mode:</strong> Scans standard product barcodes. Product name auto-fills via OpenFoodFacts database.<br><br>
+              <strong>Freshora QR mode:</strong> Scans QR codes generated by Freshora to view full item details including expiry status.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" style="display:none">
+    <button class="bnav-btn" onclick="stopGo('dashboard.html')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+    <button class="bnav-btn" onclick="stopGo('add-item.html')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add</button>
+    <button class="bnav-scan active"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+    <button class="bnav-btn" onclick="stopGo('settings.html')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Settings</button>
+  </nav>
+
+</div>
+
+<script>
+  const thm = localStorage.getItem('fr_theme'); if (thm) document.body.className = thm;
+  let scanner=null, running=false, mode='barcode', lastProduct=null;
+
+  requireAuth(user => {
+    const name = user.displayName||user.email.split('@')[0];
+    document.getElementById('sideName').textContent  = name;
+    document.getElementById('sideEmail').textContent = user.email;
+    document.getElementById('sideAvi').textContent   = name[0].toUpperCase();
+  });
+
+  window.onload = () => setTimeout(startScanner, 400);
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('mBarcode').classList.toggle('on', m==='barcode');
+    document.getElementById('mQR').classList.toggle('on', m==='qr');
+    document.getElementById('scanHint').textContent = m==='barcode' ? 'Point camera at product barcode' : 'Scan a Freshora QR code';
+    clearResults(); rescan();
+  }
+
+  function startScanner() {
+    if (running) return;
+    scanner = new Html5Qrcode('reader');
+    running = true;
+    scanner.start({ facingMode:'environment' }, { fps:10, qrbox:{width:260,height:180} }, onScan, ()=>{})
+      .catch(() => { running=false; setStatus('❌ Camera access denied — allow camera in browser settings'); });
+  }
+
+  function stopScanner() {
+    return new Promise(r => {
+      if (scanner && running) {
+        scanner.stop().then(()=>{running=false;r();}).catch(()=>{running=false;r();});
+      } else r();
+    });
+  }
+
+  async function onScan(decoded) {
+    await stopScanner();
+    setStatus('⏳ Processing…');
+    if (mode==='barcode') await lookupBarcode(decoded);
+    else parseQR(decoded);
+  }
+
+  async function lookupBarcode(code) {
+    setStatus('⏳ Looking up product in database…');
+    try {
+      const r = await fetch(`https://world.openfoodfacts.org/api/v0/product/${code}.json`);
+      const d = await r.json();
+      if (d.status===1) {
+        const name  = d.product.product_name || 'Unknown';
+        const brand = d.product.brands||'';
+        const size  = d.product.quantity||'';
+        lastProduct = name;
+        document.getElementById('barcodeTable').innerHTML = [
+          ['Barcode',code],['Product',name],
+          brand?['Brand',brand]:null, size?['Size',size]:null
+        ].filter(Boolean).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('');
+        show('rBarcode'); setStatus('✅ Product found');
+        toast('Product found!', 'ok');
+      } else {
+        document.getElementById('manualName').value = '';
+        show('rManual'); setStatus('❓ Not in database — enter manually');
+        toast('Not found — enter manually', 'wrn');
+      }
+    } catch { show('rManual'); setStatus('⚠️ Network error'); toast('Lookup failed', 'err'); }
+  }
+
+  function parseQR(text) {
+    try {
+      const item = JSON.parse(text);
+      if (!item.name) throw new Error('Not a Freshora QR');
+      const d  = daysDiff(item.expiry);
+      const st = d<0 ? `❌ Expired ${Math.abs(d)}d ago` : d<=3 ? `⚠️ ${d} days left` : `✅ ${d} days left`;
+      document.getElementById('qrTable').innerHTML = [
+        ['Name',item.name],['Quantity',item.quantity||'—'],
+        ['Category',item.category||'—'],['Expiry',item.expiry||'—'],['Status',st]
+      ].map(([k,v])=>`<tr><td>${k}</td><td>${esc(String(v))}</td></tr>`).join('');
+      show('rQR'); setStatus('📱 Freshora QR scanned');
+      toast('QR item loaded!', 'ok');
+    } catch {
+      document.getElementById('manualName').value = text;
+      show('rManual'); setStatus('⚠️ Unknown QR — enter manually');
+    }
+  }
+
+  function useBarcode() {
+    if (!lastProduct) return;
+    localStorage.setItem('fr_scan', lastProduct);
+    stopScanner().then(() => window.location.href='add-item.html');
+  }
+
+  function useManual() {
+    const n = document.getElementById('manualName').value.trim();
+    if (!n) return toast('Enter a name', 'err');
+    localStorage.setItem('fr_scan', n);
+    stopScanner().then(() => window.location.href='add-item.html');
+  }
+
+  function rescan() {
+    clearResults();
+    setStatus('Waiting for scan…');
+    stopScanner().then(() => setTimeout(startScanner, 250));
+  }
+
+  function clearResults() {
+    ['rBarcode','rQR','rManual'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  }
+
+  function show(id) { document.getElementById(id).classList.remove('hidden'); }
+
+  function setStatus(msg) {
+    document.getElementById('resultStatus').innerHTML = `<div class="pulse-dot"></div> ${msg}`;
+  }
+
+  async function stopGo(url) { await stopScanner(); window.location.href=url; }
+
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('mobile-open'); document.getElementById('sideOverlay').classList.toggle('show'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sideOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Freshora — Track food freshness, reduce waste, generate QR labels and get expiry alerts.">
+<title>Freshora — Track Freshness. Kill Waste.</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav class="landing-nav">
+  <div class="landing-nav-brand">
+    <div class="landing-nav-logo">🌿</div>
+    <span class="landing-nav-name">Freshora</span>
+  </div>
+  <div class="landing-nav-links">
+    <a href="#features" class="btn btn-ghost btn-md" style="text-decoration:none">Features</a>
+    <a href="#how"      class="btn btn-ghost btn-md" style="text-decoration:none">How It Works</a>
+    <a href="auth.html" class="btn btn-outline btn-md" style="text-decoration:none">Sign In</a>
+    <a href="auth.html?tab=register" class="btn btn-primary btn-md" style="text-decoration:none">Get Started Free</a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <svg width="6" height="6" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3" fill="currentColor"/></svg>
+    Free · Real-time · No credit card needed
+  </div>
+
+  <h1 class="hero-title">
+    Stop Wasting<br>
+    <span class="hero-title-accent">Food.</span>
+  </h1>
+
+  <p class="hero-sub">
+    Freshora tracks your food inventory, alerts you before items expire, generates QR codes for every item, and lets you scan barcodes in seconds.
+  </p>
+
+  <div class="hero-cta">
+    <a href="auth.html?tab=register" class="btn btn-primary btn-xl" style="text-decoration:none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Start Tracking Free
+    </a>
+    <a href="auth.html" class="btn btn-outline btn-xl" style="text-decoration:none">
+      Sign In
+    </a>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section class="feature-strip" id="features">
+  <div class="feature-card">
+    <span class="feature-icon">📦</span>
+    <h3>Smart Inventory</h3>
+    <p>Add food items with quantities, categories and expiry dates. Your entire pantry in one place.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">📱</span>
+    <h3>QR Code Labels</h3>
+    <p>Every item gets a downloadable QR code. Stick it on your shelf, scan to instantly see details.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">📷</span>
+    <h3>Barcode Scanner</h3>
+    <p>Scan any product barcode with your camera. Product name fills in automatically via OpenFoodFacts.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">🔔</span>
+    <h3>Expiry Alerts</h3>
+    <p>Get browser notifications before food expires. Never open the fridge to a nasty surprise again.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">📊</span>
+    <h3>Live Dashboard</h3>
+    <p>Real-time stats showing total, fresh, expiring soon and expired counts — updated instantly.</p>
+  </div>
+  <div class="feature-card">
+    <span class="feature-icon">☁️</span>
+    <h3>Cloud Synced</h3>
+    <p>Powered by Firebase. Your data syncs in real time across all your devices, always up to date.</p>
+  </div>
+</section>
+
+<!-- ── How it works ── -->
+<section id="how">
+  <div class="how-section">
+    <div class="section-eyebrow">Simple Process</div>
+    <h2 class="section-title">How Freshora works</h2>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">Step 01</span>
+        <h3>Create your account</h3>
+        <p>Sign up with email. Your data is private, stored securely in Firebase, and syncs in real-time.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">Step 02</span>
+        <h3>Add food items</h3>
+        <p>Scan a barcode or manually enter the name, quantity, category and expiry date. A QR code is auto-generated.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">Step 03</span>
+        <h3>Get alerts</h3>
+        <p>Freshora watches your inventory. Items expiring in 3 days show up orange; expired items show red.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">Step 04</span>
+        <h3>Scan QR codes</h3>
+        <p>Download QR labels and stick them on containers. Scan later to instantly pull up all item details.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ── -->
+<div class="cta-banner">
+  <div>
+    <h2>Ready to cut food waste?</h2>
+    <p>Join Freshora for free — no credit card, no ads, no nonsense.</p>
+  </div>
+  <a href="auth.html?tab=register" class="btn btn-primary btn-xl" style="text-decoration:none;white-space:nowrap">
+    Get Started Free →
+  </a>
+</div>
+
+<!-- ── Footer ── -->
+<footer class="landing-footer">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="landing-nav-logo" style="width:28px;height:28px;font-size:14px;border-radius:8px;">🌿</div>
+    <span style="font-weight:700;">Freshora</span>
+  </div>
+  <span>© 2026 Freshora · Built with Firebase &amp; 💚</span>
+  <a href="auth.html" style="color:var(--leaf);text-decoration:none;font-weight:600;">Sign In →</a>
+</footer>
+
+<script>
+  // Apply saved theme
+  const t = localStorage.getItem('fr_theme');
+  if (t) document.body.className = t;
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a =>
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior:'smooth' });
+    })
+  );
+</script>
+</body>
+</html>

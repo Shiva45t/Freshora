@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In — Freshora</title>
+<link rel="stylesheet" href="style.css">
+
+<!-- Firebase CDN (compat version — works with plain HTML/JS) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase.js"></script>
+</head>
+<body>
+
+<div class="auth-layout">
+
+  <!-- ── Left panel ── -->
+  <div class="auth-panel-left">
+    <div class="auth-panel-left-brand">
+      <div class="landing-nav-logo">🌿</div>
+      <span class="landing-nav-name" style="font-size:1.1rem">Freshora</span>
+    </div>
+
+    <div class="auth-panel-left-hero" style="padding:40px 0">
+      <h1 class="auth-left-title">
+        Your food,<br>
+        <span>always fresh.</span>
+      </h1>
+      <p class="auth-left-sub">
+        Track every item in your pantry and fridge. Get expiry alerts, scan barcodes, and never waste food again.
+      </p>
+      <ul class="auth-features-list">
+        <li>Real-time sync across all devices</li>
+        <li>Auto-generated QR codes for every item</li>
+        <li>Barcode scanner with product lookup</li>
+        <li>Smart expiry notifications</li>
+        <li>100% free — no credit card required</li>
+      </ul>
+    </div>
+
+    <div style="font-size:0.78rem;color:var(--txt3);">
+      © 2026 Freshora · <a href="index.html" style="color:var(--leaf);text-decoration:none">Back to home</a>
+    </div>
+  </div>
+
+  <!-- ── Right panel ── -->
+  <div class="auth-panel-right">
+    <div class="auth-box">
+
+      <h2 class="auth-box-title" id="authTitle">Welcome back</h2>
+      <p class="auth-box-sub" id="authSub">Sign in to your Freshora account</p>
+
+      <!-- Toggle -->
+      <div class="auth-toggle">
+        <button class="auth-toggle-btn on" id="btnLogin" onclick="switchTab('login')">Sign In</button>
+        <button class="auth-toggle-btn"   id="btnReg"   onclick="switchTab('register')">Create Account</button>
+      </div>
+
+      <!-- ── Login form ── -->
+      <div id="fLogin">
+        <div class="field">
+          <label class="field-lbl">Email address</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="email" id="lEmail" placeholder="you@example.com" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Password</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="password" id="lPass" placeholder="••••••••" autocomplete="current-password">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-xl btn-full mt-16" id="loginBtn" onclick="doLogin()">
+          Sign In
+        </button>
+
+        <div class="divider">or</div>
+
+        <button class="btn btn-ghost btn-lg btn-full" onclick="switchTab('register')">
+          Create a new account
+        </button>
+      </div>
+
+      <!-- ── Register form ── -->
+      <div id="fReg" class="hidden">
+        <div class="field">
+          <label class="field-lbl">Full Name</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="text" id="rName" placeholder="Jane Doe">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Email address</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="email" id="rEmail" placeholder="you@example.com" autocomplete="email">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Password</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="password" id="rPass" placeholder="Min. 6 characters" autocomplete="new-password">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-lbl">Confirm Password</label>
+          <div class="field-row">
+            <input class="inp no-ico" type="password" id="rConfirm" placeholder="Repeat password">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-xl btn-full mt-16" id="regBtn" onclick="doRegister()">
+          Create Account
+        </button>
+
+        <div class="divider">or</div>
+
+        <button class="btn btn-ghost btn-lg btn-full" onclick="switchTab('login')">
+          Already have an account? Sign In
+        </button>
+      </div>
+
+      <p style="text-align:center;margin-top:24px;font-size:0.78rem;color:var(--txt3);">
+        <a href="index.html" style="color:var(--leaf);text-decoration:none;font-weight:600;">← Back to home</a>
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const t = localStorage.getItem('fr_theme'); if (t) document.body.className = t;
+
+  // Check if already logged in
+  auth.onAuthStateChanged(u => { if (u) window.location.href = 'dashboard.html'; });
+
+  // Tab from URL
+  const p = new URLSearchParams(location.search);
+  if (p.get('tab') === 'register') switchTab('register');
+
+  function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('fLogin').classList.toggle('hidden', !isLogin);
+    document.getElementById('fReg').classList.toggle('hidden', isLogin);
+    document.getElementById('btnLogin').classList.toggle('on', isLogin);
+    document.getElementById('btnReg').classList.toggle('on', !isLogin);
+    document.getElementById('authTitle').textContent = isLogin ? 'Welcome back' : 'Create account';
+    document.getElementById('authSub').textContent   = isLogin
+      ? 'Sign in to your Freshora account'
+      : 'Start tracking your food for free';
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('lEmail').value.trim();
+    const pass  = document.getElementById('lPass').value;
+    if (!email || !pass) return toast('Fill in all fields', 'err');
+
+    const btn = document.getElementById('loginBtn');
+    btn.innerHTML = '<div class="spin"></div> Signing in…';
+    btn.classList.add('loading');
+
+    try {
+      await signIn(email, pass);
+      toast('Signed in! Redirecting…', 'ok');
+      // onAuthStateChanged will redirect
+    } catch(e) {
+      const msg = e.code === 'auth/user-not-found'    ? 'No account with that email'
+                : e.code === 'auth/wrong-password'    ? 'Wrong password'
+                : e.code === 'auth/invalid-email'     ? 'Invalid email address'
+                : e.code === 'auth/too-many-requests' ? 'Too many attempts. Try again later'
+                : 'Sign in failed: ' + e.message;
+      toast(msg, 'err');
+      btn.innerHTML = 'Sign In';
+      btn.classList.remove('loading');
+    }
+  }
+
+  async function doRegister() {
+    const name    = document.getElementById('rName').value.trim();
+    const email   = document.getElementById('rEmail').value.trim();
+    const pass    = document.getElementById('rPass').value;
+    const confirm = document.getElementById('rConfirm').value;
+
+    if (!name)                return toast('Enter your name', 'err');
+    if (!email)               return toast('Enter your email', 'err');
+    if (pass.length < 6)      return toast('Password must be at least 6 characters', 'err');
+    if (pass !== confirm)     return toast('Passwords do not match', 'err');
+
+    const btn = document.getElementById('regBtn');
+    btn.innerHTML = '<div class="spin"></div> Creating account…';
+    btn.classList.add('loading');
+
+    try {
+      await signUp(name, email, pass);
+      toast('Account created! Welcome to Freshora 🎉', 'ok');
+      // onAuthStateChanged will redirect
+    } catch(e) {
+      const msg = e.code === 'auth/email-already-in-use' ? 'Email already registered'
+                : e.code === 'auth/invalid-email'        ? 'Invalid email address'
+                : e.code === 'auth/weak-password'        ? 'Password too weak'
+                : 'Registration failed: ' + e.message;
+      toast(msg, 'err');
+      btn.innerHTML = 'Create Account';
+      btn.classList.remove('loading');
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const isLogin = !document.getElementById('fLogin').classList.contains('hidden');
+    if (isLogin) doLogin(); else doRegister();
+  });
+</script>
+</body>
+</html>

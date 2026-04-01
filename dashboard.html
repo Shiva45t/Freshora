@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — Freshora</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<!-- QR Code generation -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="firebase.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🌿</div>
+      <span class="sidebar-name">Freshora</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-link active" href="dashboard.html">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Dashboard</span>
+        <span class="nav-badge" id="expiringBadge" style="display:none">!</span>
+      </a>
+      <a class="nav-link" href="add-item.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Add Item</span>
+      </a>
+      <a class="nav-link" href="scan.html">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Scanner</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:8px">Account</div>
+      <a class="nav-link" href="settings.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip" onclick="window.location.href='settings.html'">
+        <div class="user-avi" id="sideAvi">?</div>
+        <div class="user-info">
+          <div class="user-name"  id="sideName">Loading…</div>
+          <div class="user-email" id="sideEmail">…</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MOBILE TOPBAR ══ -->
+  <div class="mobile-topbar" style="display:none">
+    <button class="mobile-ham" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-name" style="font-size:1rem">Freshora</div>
+    <div class="user-avi" id="mobAvi" style="cursor:pointer" onclick="window.location.href='settings.html'">?</div>
+  </div>
+  <div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ══ MAIN CONTENT ══ -->
+  <main class="main-content">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1 id="greeting">Good morning 👋</h1>
+        <p id="greetingSub">Here's your inventory overview</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-md" onclick="clearExpired()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          Clear Expired
+        </button>
+        <a href="add-item.html" class="btn btn-primary btn-md" style="text-decoration:none">
+          + Add Item
+        </a>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Stats -->
+      <div class="stats-grid stagger">
+        <div class="stat-card sc-total">
+          <div class="stat-card-bg"></div>
+          <span class="num" id="sTotal">0</span>
+          <span class="lbl">Total Items</span>
+        </div>
+        <div class="stat-card sc-fresh">
+          <div class="stat-card-bg"></div>
+          <span class="num" id="sFresh">0</span>
+          <span class="lbl">Fresh</span>
+        </div>
+        <div class="stat-card sc-expiring">
+          <div class="stat-card-bg"></div>
+          <span class="num" id="sWarn">0</span>
+          <span class="lbl">Expiring Soon</span>
+        </div>
+        <div class="stat-card sc-expired">
+          <div class="stat-card-bg"></div>
+          <span class="num" id="sDead">0</span>
+          <span class="lbl">Expired</span>
+        </div>
+      </div>
+
+      <!-- Items table -->
+      <div class="items-table-wrap fade-in">
+        <div class="items-toolbar">
+          <!-- Search -->
+          <div class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input class="search-inp" id="searchInp" type="text" placeholder="Search items…" oninput="render()">
+          </div>
+
+          <!-- Filter tabs -->
+          <div class="filter-tabs">
+            <div class="ftab on" onclick="setFilter('all',this)">All</div>
+            <div class="ftab" onclick="setFilter('fresh',this)">✅ Fresh</div>
+            <div class="ftab" onclick="setFilter('expiring',this)">⚠️ Expiring</div>
+            <div class="ftab" onclick="setFilter('expired',this)">❌ Expired</div>
+            <div class="ftab" onclick="setFilter('Dairy',this)">🥛 Dairy</div>
+            <div class="ftab" onclick="setFilter('Vegetables',this)">🥦 Veg</div>
+            <div class="ftab" onclick="setFilter('Fruits',this)">🍎 Fruits</div>
+            <div class="ftab" onclick="setFilter('Packaged',this)">📦 Packaged</div>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Expiry</th>
+              <th>Status</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTbody">
+            <tr class="empty-row">
+              <td colspan="5">
+                <span class="empty-big">⏳</span>
+                <div class="empty-msg">Loading your inventory…</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Mobile bottom nav -->
+  <nav class="bottom-nav" style="display:none">
+    <button class="bnav-btn active" onclick="window.location.href='dashboard.html'">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="bnav-btn" onclick="window.location.href='add-item.html'">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Add
+    </button>
+    <button class="bnav-scan" onclick="window.location.href='scan.html'">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </button>
+    <button class="bnav-btn" onclick="window.location.href='settings.html'">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+
+</div>
+
+<!-- QR Modal -->
+<div class="modal-bg" id="qrModal" onclick="handleModalClick(event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="qrModalTitle">QR Code</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <img class="qr-modal-img" id="qrModalImg" src="" alt="QR">
+    <table class="detail-table" id="qrModalTable"></table>
+    <div style="display:flex;gap:12px;margin-top:4px">
+      <button class="btn btn-ghost btn-lg w-full" onclick="dlQR()">⬇ Download QR</button>
+      <button class="btn btn-primary btn-lg w-full" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const thm = localStorage.getItem('fr_theme'); if (thm) document.body.className = thm;
+
+  let allItems = [], curFilter = 'all', activeQR = null, unsubscribe = null;
+
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h<12?'Good morning':'Good afternoon';
+  document.getElementById('greeting').textContent = greet + ' 👋';
+
+  requireAuth(user => {
+    // Set user info
+    const name = user.displayName || user.email.split('@')[0];
+    document.getElementById('sideName').textContent  = name;
+    document.getElementById('sideEmail').textContent = user.email;
+    document.getElementById('sideAvi').textContent   = name[0].toUpperCase();
+    document.getElementById('mobAvi').textContent    = name[0].toUpperCase();
+    document.getElementById('greetingSub').textContent = `Welcome back, ${name}. Here's your inventory.`;
+
+    // Listen to Firestore in real-time
+    unsubscribe = listenItems(user.uid, items => {
+      allItems = items;
+      updateStats();
+      render();
+      checkNotifications(user.uid);
+    });
+
+    requestNotifPerm();
+  });
+
+  function updateStats() {
+    let total=0,fresh=0,warn=0,dead=0;
+    allItems.forEach(i => {
+      total++;
+      const d = daysDiff(i.expiry);
+      if (d<0) dead++; else if(d<=3) warn++; else fresh++;
+    });
+    document.getElementById('sTotal').textContent = total;
+    document.getElementById('sFresh').textContent = fresh;
+    document.getElementById('sWarn').textContent  = warn;
+    document.getElementById('sDead').textContent  = dead;
+
+    const badge = document.getElementById('expiringBadge');
+    if (warn+dead > 0) { badge.style.display=''; badge.textContent = warn+dead; }
+    else { badge.style.display='none'; }
+  }
+
+  function setFilter(f, el) {
+    curFilter = f;
+    document.querySelectorAll('.ftab').forEach(t => t.classList.remove('on'));
+    el.classList.add('on');
+    render();
+  }
+
+  function render() {
+    const q = (document.getElementById('searchInp').value || '').toLowerCase();
+    const tbody = document.getElementById('itemsTbody');
+
+    let items = allItems.filter(i => {
+      const d = daysDiff(i.expiry);
+      if (curFilter==='fresh'    && !(d>3)) return false;
+      if (curFilter==='expiring' && !(d>=0&&d<=3)) return false;
+      if (curFilter==='expired'  && !(d<0)) return false;
+      if (!['all','fresh','expiring','expired'].includes(curFilter) && i.category !== curFilter) return false;
+      if (q && !i.name.toLowerCase().includes(q) && !(i.category||'').toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    // Sort: expired first, then expiring, then fresh
+    items.sort((a,b) => daysDiff(a.expiry) - daysDiff(b.expiry));
+
+    if (!items.length) {
+      tbody.innerHTML = `<tr class="empty-row"><td colspan="5">
+        <span class="empty-big">${curFilter==='all'?'📦':'🔍'}</span>
+        <div class="empty-msg">${curFilter==='all'?'No items yet':'No items match this filter'}</div>
+        <div class="empty-sub">${curFilter==='all'?'<a href="add-item.html" style="color:var(--leaf)">Add your first item →</a>':'Try a different filter'}</div>
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = items.map(item => {
+      const d  = daysDiff(item.expiry);
+      const st = itemStatus(item.expiry);
+      return `
+      <tr>
+        <td>
+          <div class="item-name-cell">
+            <div class="item-icon-cell">${catIcon(item.category)}</div>
+            <div>
+              <div class="item-name-txt">${esc(item.name)}</div>
+              <div class="item-meta-txt">${esc(item.quantity||'')}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:var(--txt2);font-size:0.84rem">${esc(item.category||'General')}</td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:0.82rem">${item.expiry}</td>
+        <td><span class="badge ${st.badge}">${st.label}</span></td>
+        <td>
+          <div class="tbl-actions">
+            ${item.qrCode ? `<button class="icon-btn qr-btn" onclick="showQR('${item.id}')" title="View QR">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </button>` : ''}
+            <button class="icon-btn" onclick="delItem('${item.id}',\`${esc(item.name)}\`)" title="Delete">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function delItem(id, name) {
+    if (!confirm(`Delete "${name}"?`)) return;
+    auth.onAuthStateChanged(async user => {
+      if (!user) return;
+      await deleteItem(user.uid, id);
+      toast(`"${name}" deleted`, 'ok');
+    });
+  }
+
+  async function clearExpired() {
+    const expired = allItems.filter(i => daysDiff(i.expiry) < 0);
+    if (!expired.length) return toast('No expired items to clear', 'wrn');
+    if (!confirm(`Remove ${expired.length} expired item(s)?`)) return;
+    auth.onAuthStateChanged(async user => {
+      if (!user) return;
+      await Promise.all(expired.map(i => deleteItem(user.uid, i.id)));
+      toast(`Removed ${expired.length} expired items`, 'ok');
+    });
+  }
+
+  function showQR(id) {
+    const item = allItems.find(i => i.id === id);
+    if (!item?.qrCode) return;
+    activeQR = item;
+
+    document.getElementById('qrModalTitle').textContent = item.name;
+    document.getElementById('qrModalImg').src = item.qrCode;
+
+    const st = itemStatus(item.expiry);
+    const d  = daysDiff(item.expiry);
+    const statusTxt = d<0 ? `❌ Expired ${Math.abs(d)}d ago` : d<=3 ? `⚠️ ${d} days left` : `✅ ${d} days left`;
+
+    document.getElementById('qrModalTable').innerHTML = [
+      ['Name', item.name], ['Quantity', item.quantity||'—'],
+      ['Category', item.category||'—'], ['Entry Date', item.entryDate||'—'],
+      ['Expiry Date', item.expiry], ['Status', statusTxt]
+    ].map(([k,v]) => `<tr><td>${k}</td><td>${esc(String(v))}</td></tr>`).join('');
+
+    document.getElementById('qrModal').classList.add('open');
+  }
+
+  function handleModalClick(e) { if (e.target.id==='qrModal') closeModal(); }
+  function closeModal() { document.getElementById('qrModal').classList.remove('open'); }
+
+  function dlQR() {
+    if (!activeQR) return;
+    const a = document.createElement('a');
+    a.href = activeQR.qrCode;
+    a.download = `freshora-${activeQR.name.replace(/\s+/g,'-')}.png`;
+    a.click();
+    toast('QR downloaded', 'ok');
+  }
+
+  function requestNotifPerm() {
+    if ('Notification' in window && Notification.permission==='default')
+      Notification.requestPermission();
+  }
+
+  function checkNotifications(uid) {
+    if (Notification.permission !== 'granted') return;
+    const done = JSON.parse(localStorage.getItem(`fr_notif_${uid}`)||'[]');
+    allItems.forEach(i => {
+      const d = daysDiff(i.expiry);
+      const k = `${i.id}`;
+      if (done.includes(k)) return;
+      if (d < 0) { new Notification('Freshora — Expired ❌',{body:`${i.name} has expired`}); done.push(k); }
+      else if (d <= 2) { new Notification('Freshora — Expiring ⚠️',{body:`${i.name} expires in ${d} day(s)`}); done.push(k); }
+    });
+    localStorage.setItem(`fr_notif_${uid}`, JSON.stringify(done));
+  }
+
+  // Mobile sidebar
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('mobile-open');
+    document.getElementById('sideOverlay').classList.toggle('show');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('mobile-open');
+    document.getElementById('sideOverlay').classList.remove('show');
+  }
+
+  window.addEventListener('beforeunload', () => { if (unsubscribe) unsubscribe(); });
+</script>
+</body>
+</html>

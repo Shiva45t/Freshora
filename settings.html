@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Settings — Freshora</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script src="firebase.js"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🌿</div>
+      <span class="sidebar-name">Freshora</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a class="nav-link" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Dashboard</span></a>
+      <a class="nav-link" href="add-item.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span>Add Item</span></a>
+      <a class="nav-link" href="scan.html"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Scanner</span></a>
+      <div class="nav-section-label" style="margin-top:8px">Account</div>
+      <a class="nav-link active" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-chip" id="sideUser">
+        <div class="user-avi" id="sideAvi">?</div>
+        <div class="user-info"><div class="user-name" id="sideName">…</div><div class="user-email" id="sideEmail">…</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="mobile-topbar" style="display:none">
+    <button class="mobile-ham" onclick="toggleSidebar()">☰</button>
+    <div class="sidebar-name" style="font-size:1rem">Settings</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="sidebar-overlay" id="sideOverlay" onclick="closeSidebar()"></div>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <div class="page-header-left">
+        <h1>Settings</h1>
+        <p>Manage your account, appearance, and data</p>
+      </div>
+    </div>
+
+    <div class="page-body">
+      <div class="settings-grid">
+
+        <!-- Profile -->
+        <div class="settings-card">
+          <div class="profile-hero">
+            <div class="profile-avi-lg" id="bigAvi">?</div>
+            <div>
+              <div class="profile-name" id="pName">Loading…</div>
+              <div class="profile-email" id="pEmail">…</div>
+            </div>
+          </div>
+          <div class="settings-card-body">
+            <div class="info-row"><span class="info-k">Firebase UID</span><span class="info-v" id="pUID" style="font-size:0.68rem">…</span></div>
+            <div class="info-row"><span class="info-k">Member Since</span><span class="info-v" id="pSince">…</span></div>
+            <div class="info-row"><span class="info-k">Database</span><span class="info-v">🔥 Firestore (real-time)</span></div>
+            <div class="info-row"><span class="info-k">Auth</span><span class="info-v">🔐 Firebase Auth</span></div>
+          </div>
+        </div>
+
+        <!-- Inventory Stats -->
+        <div class="settings-card">
+          <div class="settings-card-hd">
+            <div class="settings-ico">📊</div>
+            <span class="settings-card-hd-title">Inventory Stats</span>
+          </div>
+          <div class="settings-card-body">
+            <div class="info-row"><span class="info-k">Total Items</span><span class="info-v" id="stTotal">—</span></div>
+            <div class="info-row"><span class="info-k">Fresh</span>      <span class="info-v" id="stFresh">—</span></div>
+            <div class="info-row"><span class="info-k">Expiring ≤3d</span><span class="info-v" id="stWarn">—</span></div>
+            <div class="info-row"><span class="info-k">Expired</span>    <span class="info-v" id="stDead">—</span></div>
+          </div>
+        </div>
+
+        <!-- Appearance -->
+        <div class="settings-card">
+          <div class="settings-card-hd">
+            <div class="settings-ico">🎨</div>
+            <span class="settings-card-hd-title">Appearance</span>
+          </div>
+          <div class="settings-card-body">
+            <div class="theme-row">
+              <button class="theme-btn" id="thm-" onclick="applyTheme('')">
+                <div class="swatch" style="background:linear-gradient(135deg,#0a0f0b,#5ddb85)"></div>
+                Dark
+              </button>
+              <button class="theme-btn" id="thm-light" onclick="applyTheme('light')">
+                <div class="swatch" style="background:linear-gradient(135deg,#f5fdf6,#16a34a)"></div>
+                Light
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-card">
+          <div class="settings-card-hd">
+            <div class="settings-ico">🔔</div>
+            <span class="settings-card-hd-title">Notifications</span>
+          </div>
+          <div class="settings-card-body">
+            <div class="info-row"><span class="info-k">Browser Permission</span><span class="info-v" id="notifSt">Checking…</span></div>
+            <button class="btn btn-ghost btn-md w-full mt-16" onclick="enableNotif()">Enable Notifications</button>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-card" style="border-color:rgba(248,113,113,0.2)">
+          <div class="settings-card-hd">
+            <div class="settings-ico" style="background:rgba(248,113,113,0.08);border-color:rgba(248,113,113,0.2)">🚨</div>
+            <span class="settings-card-hd-title" style="color:var(--red)">Danger Zone</span>
+          </div>
+          <div class="settings-card-body" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-danger btn-lg btn-full" onclick="doSignOut()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+            <button class="btn btn-ghost btn-lg btn-full" style="color:var(--red);border-color:rgba(248,113,113,0.3)" onclick="clearAll()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              Delete All My Items
+            </button>
+          </div>
+        </div>
+
+        <!-- About -->
+        <div class="settings-card">
+          <div class="settings-card-hd">
+            <div class="settings-ico">ℹ️</div>
+            <span class="settings-card-hd-title">About</span>
+          </div>
+          <div class="settings-card-body">
+            <div class="info-row"><span class="info-k">App</span>     <span class="info-v">Freshora</span></div>
+            <div class="info-row"><span class="info-k">Version</span> <span class="info-v">4.0.0</span></div>
+            <div class="info-row"><span class="info-k">Firebase</span><span class="info-v">✅ Connected</span></div>
+            <div class="info-row"><span class="info-k">Auth Provider</span><span class="info-v">Email/Password</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" style="display:none">
+    <button class="bnav-btn" onclick="window.location.href='dashboard.html'"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+    <button class="bnav-btn" onclick="window.location.href='add-item.html'"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Add</button>
+    <button class="bnav-scan" onclick="window.location.href='scan.html'"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button>
+    <button class="bnav-btn active"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Settings</button>
+  </nav>
+
+</div>
+
+<script>
+  const thm = localStorage.getItem('fr_theme')||''; document.body.className = thm;
+  let currentUser = null;
+
+  requireAuth(user => {
+    currentUser = user;
+    const name = user.displayName||user.email.split('@')[0];
+
+    // Fill profile
+    ['bigAvi','sideAvi'].forEach(id => document.getElementById(id).textContent = name[0].toUpperCase());
+    document.getElementById('pName').textContent   = name;
+    document.getElementById('pEmail').textContent  = user.email;
+    document.getElementById('sideName').textContent  = name;
+    document.getElementById('sideEmail').textContent = user.email;
+    document.getElementById('pUID').textContent    = user.uid;
+
+    // Creation time
+    const created = user.metadata?.creationTime;
+    document.getElementById('pSince').textContent = created
+      ? new Date(created).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'})
+      : '—';
+
+    // Notification status
+    document.getElementById('notifSt').textContent =
+      !('Notification' in window) ? 'Not supported'
+      : Notification.permission === 'granted' ? '✅ Enabled'
+      : Notification.permission === 'denied'  ? '❌ Denied'
+      : '⏳ Not set';
+
+    // Active theme
+    updateThemeBtns();
+
+    // Load stats from Firestore (real-time)
+    listenItems(user.uid, items => {
+      const tod = today();
+      let fresh=0,warn=0,dead=0;
+      items.forEach(i=>{
+        const d=daysDiff(i.expiry);
+        if(d<0)dead++; else if(d<=3)warn++; else fresh++;
+      });
+      document.getElementById('stTotal').textContent = items.length;
+      document.getElementById('stFresh').textContent = fresh;
+      document.getElementById('stWarn').textContent  = warn;
+      document.getElementById('stDead').textContent  = dead;
+    });
+  });
+
+  function applyTheme(t) {
+    localStorage.setItem('fr_theme', t);
+    document.body.className = t;
+    updateThemeBtns();
+    toast('Theme updated', 'ok');
+  }
+
+  function updateThemeBtns() {
+    const cur = localStorage.getItem('fr_theme')||'';
+    ['','light'].forEach(t => {
+      const el = document.getElementById(`thm-${t}`);
+      if (el) el.classList.toggle('on', t===cur);
+    });
+  }
+
+  async function enableNotif() {
+    if (!('Notification' in window)) return toast('Not supported', 'err');
+    const p = await Notification.requestPermission();
+    document.getElementById('notifSt').textContent = p==='granted' ? '✅ Enabled' : '❌ Denied';
+    toast(p==='granted' ? 'Notifications enabled!' : 'Permission denied', p==='granted'?'ok':'err');
+  }
+
+  async function doSignOut() {
+    if (!confirm('Sign out of Freshora?')) return;
+    await signOut();
+  }
+
+  async function clearAll() {
+    if (!currentUser) return;
+    if (!confirm('Delete ALL your items from Firestore? This cannot be undone.')) return;
+    if (!confirm('Last chance — are you absolutely sure?')) return;
+
+    const items = await itemsRef(currentUser.uid).get();
+    const batch = db.batch();
+    items.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    toast('All items deleted from Firebase', 'ok');
+  }
+
+  function toggleSidebar() { document.getElementById('sidebar').classList.toggle('mobile-open'); document.getElementById('sideOverlay').classList.toggle('show'); }
+  function closeSidebar()  { document.getElementById('sidebar').classList.remove('mobile-open'); document.getElementById('sideOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>
